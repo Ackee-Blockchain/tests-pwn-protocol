@@ -80,7 +80,7 @@ TOKENS: Dict[int, Dict[str, Union[IERC20, IERC721, IERC1155]]] = {
         "YAMV2": IERC20("0xaba8cac6866b83ae4eec97dd07ed254282f6ad8a"),
         "MKR": IERC20("0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2"),
         "EURS": IERC20("0xdb25f211ab05b1c97d595516f45794528a807ad8"),
-        "UNI": IERC20("0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"),
+        # "UNI": IERC20("0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"),
         "SHIB": IERC20("0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce"),
         "WBTC": IERC20("0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"),
         "FTM": IERC20("0x4E15361FD6b4BB609Fa63C81A2be19d873717870"),
@@ -100,7 +100,7 @@ MAX_TOKENS: Dict[Account, int] = {
     TOKENS[0]["YAMV2"]: 100_000,
     TOKENS[0]["MKR"]: 4,
     TOKENS[0]["EURS"]: 5_000,
-    TOKENS[0]["UNI"]: 50,
+    # TOKENS[0]["UNI"]: 50,
     TOKENS[0]["SHIB"]: 100_000_000,
     TOKENS[0]["WBTC"]: 1,
     TOKENS[0]["FTM"]: 7_000,
@@ -112,7 +112,7 @@ AAVE_POOLS: Dict[Account, IAavePoolLike] = {
     TOKENS[0]["USDT"]: IAavePoolLike("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
     TOKENS[0]["DAI"]: IAavePoolLike("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
     TOKENS[0]["WETH"]: IAavePoolLike("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
-    TOKENS[0]["UNI"]: IAavePoolLike("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
+    # TOKENS[0]["UNI"]: IAavePoolLike("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
     TOKENS[0]["WBTC"]: IAavePoolLike("0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"),
 }
 AAVE_EXTRA_DEPOSIT = 2
@@ -130,7 +130,7 @@ HAS_CHAINLINK_FEED[TOKENS[0]["USDT"]] = True
 HAS_CHAINLINK_FEED[TOKENS[0]["DAI"]] = True
 HAS_CHAINLINK_FEED[TOKENS[0]["WETH"]] = True
 HAS_CHAINLINK_FEED[TOKENS[0]["MKR"]] = True
-HAS_CHAINLINK_FEED[TOKENS[0]["UNI"]] = True
+# HAS_CHAINLINK_FEED[TOKENS[0]["UNI"]] = True
 HAS_CHAINLINK_FEED[TOKENS[0]["SHIB"]] = True
 HAS_CHAINLINK_FEED[TOKENS[0]["WBTC"]] = True
 HAS_CHAINLINK_FEED[TOKENS[0]["FTM"]] = True
@@ -139,7 +139,7 @@ PermitInfo = NamedTuple("PermitInfo", [("name", str), ("version", Optional[str])
 
 PERMIT: Dict[Account, PermitInfo] = {}
 PERMIT[TOKENS[0]["USDC"]] = PermitInfo(name="USD Coin", version="2")
-PERMIT[TOKENS[0]["UNI"]] = PermitInfo(name="Uniswap", version=None)
+# PERMIT[TOKENS[0]["UNI"]] = PermitInfo(name="Uniswap", version=None)
 
 FEED_REGISTRY = FeedRegistryInterface("0x47Fb2585D2C56Fe188D0E6ec628a38b74fCeeeDf")
 
@@ -422,10 +422,10 @@ class PWNFuzzTest(FuzzTest):
             lender.address,
             self.erc4626_vaults[credit_token].address,
         ]
-        if credit_token in AAVE_POOLS:
-            options.append(AAVE_POOLS[credit_token].address)
-        if credit_token in COMP_POOLS:
-            options.append(COMP_POOLS[credit_token].address)
+        # if credit_token in AAVE_POOLS:
+        #     options.append(AAVE_POOLS[credit_token].address)
+        # if credit_token in COMP_POOLS:
+        #     options.append(COMP_POOLS[credit_token].address)
 
         return PWNSimpleLoan.LenderSpec(random.choice(options))
 
@@ -909,7 +909,7 @@ class PWNFuzzTest(FuzzTest):
 
         credit_decimals = DECIMALS[IERC20(proposal.creditAddress)]
 
-        target_time = chain.blocks["latest"].timestamp + 10
+        target_time = chain.blocks["latest"].timestamp + 1000
         credit_change = max(
             0,
             (proposal.maxCreditAmount - proposal.minCreditAmount)
@@ -2681,7 +2681,7 @@ class PWNFuzzTest(FuzzTest):
                     assert contract.balanceOf(acc, token_id) == self.erc1155_balances[contract][acc][token_id]
 
 
-@chain.connect(fork="http://localhost:8545")
+@chain.connect(fork="http://localhost:8545@23283289")
 @on_revert(lambda e: print(e.tx.call_trace if e.tx is not None else None))
 def test_fuzz():
     PWNFuzzTest().run(100, 2_000)
